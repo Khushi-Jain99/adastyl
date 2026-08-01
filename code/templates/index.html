@@ -1,46 +1,71 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ATELIER // Neural Style Transfer Engine</title>
+    <title>AdaStyl</title>
 
     <!-- Google Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Custom High-Fashion Neo-Modernist Styling -->
+    <!-- Premium Light Aesthetic Theme (Khushi Jain Portfolio Inspired) -->
     <style>
         :root {
-            --bg: #090a0f;
-            --surface: #12141c;
-            --surface-elevated: #1a1d29;
-            --surface-hover: #222636;
-            
-            --accent-gold: #f59e0b;
+            /* Palette & Surface System */
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --surface-elevated: #f1f5f9;
+            --surface-hover: #e2e8f0;
+
+            /* Primary Electric Accent Color */
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --primary-gradient: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+            --primary-light: #eff6ff;
+            --primary-border: #bfdbfe;
+
+            /* Logo Pill Purple Gradient */
+            --logo-purple: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+
+            /* Status / Secondary Accents */
             --accent-emerald: #10b981;
-            --accent-violet: #8b5cf6;
-            --accent-rose: #f43f5e;
-            
-            --border: rgba(255, 255, 255, 0.08);
-            --border-active: rgba(245, 158, 11, 0.6);
-            
-            --text-primary: #f8fafc;
-            --text-secondary: #94a3b8;
-            --text-tertiary: #64748b;
-            
-            --font-display: 'Playfair Display', serif;
-            --font-body: 'Space Grotesk', sans-serif;
+            --accent-rose: #ef4444;
+            --accent-amber: #f59e0b;
+
+            /* Borders */
+            --border: #e2e8f0;
+            --border-subtle: #f1f5f9;
+            --border-active: #3b82f6;
+
+            /* Typography Colors */
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+
+            /* Typography Fonts */
+            --font-display: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
             --font-mono: 'JetBrains Mono', monospace;
-            
-            --radius-sharp: 4px;
+
+            /* Radii */
+            --radius-sm: 6px;
             --radius-md: 12px;
             --radius-lg: 20px;
-            --radius-pill: 100px;
-            
-            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            --radius-pill: 9999px;
+
+            /* Elevation & Shadows */
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.04);
+            --shadow-md: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
+            --shadow-lg: 0 16px 36px -4px rgba(15, 23, 42, 0.08), 0 6px 16px -2px rgba(15, 23, 42, 0.04);
+            --shadow-blue: 0 8px 24px -4px rgba(59, 130, 246, 0.35);
+
+            --transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
         * {
@@ -55,80 +80,114 @@
             font-family: var(--font-body);
             min-height: 100vh;
             overflow-x: hidden;
-            background-image: 
-                radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 45%),
-                radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.05) 0%, transparent 45%);
+            background-image:
+                linear-gradient(to right, rgba(226, 232, 240, 0.6) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(226, 232, 240, 0.6) 1px, transparent 1px);
+            background-size: 32px 32px;
             background-attachment: fixed;
         }
 
-        /* Top Minimalist Header */
+        /* Signature Blue Dot */
+        .blue-dot {
+            color: var(--primary);
+            font-weight: 800;
+            display: inline;
+        }
+
+        /* Section Kicker / Eyebrow */
+        .kicker-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .kicker-line {
+            width: 20px;
+            height: 2px;
+            background-color: var(--primary);
+            border-radius: 2px;
+            display: inline-block;
+        }
+
+        /* Header Bar */
         .header {
-            padding: 1.5rem 3rem;
+            padding: 1.25rem 3rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid var(--border);
-            background: rgba(9, 10, 15, 0.8);
+            background: rgba(255, 255, 255, 0.85);
             backdrop-filter: blur(16px);
             position: sticky;
             top: 0;
             z-index: 100;
+            box-shadow: var(--shadow-sm);
         }
 
         .brand-mark {
             display: flex;
             align-items: center;
-            gap: 1rem;
+            gap: 0.85rem;
             text-decoration: none;
         }
 
         .brand-symbol {
-            width: 38px;
-            height: 38px;
-            background: var(--text-primary);
-            color: var(--bg);
+            width: 40px;
+            height: 40px;
+            background: var(--logo-purple);
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-family: var(--font-mono);
-            font-weight: 700;
-            font-size: 1.1rem;
-            border-radius: var(--radius-sharp);
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 1.15rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+            letter-spacing: -0.5px;
         }
 
         .brand-name {
             font-family: var(--font-display);
-            font-size: 1.5rem;
+            font-size: 1.6rem;
             font-weight: 800;
-            letter-spacing: 1px;
+            letter-spacing: -0.5px;
             color: var(--text-primary);
         }
 
         .meta-pill {
             font-family: var(--font-mono);
             font-size: 0.75rem;
-            padding: 0.3rem 0.8rem;
+            font-weight: 600;
+            padding: 0.4rem 0.9rem;
             border-radius: var(--radius-pill);
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid var(--border);
-            color: var(--text-secondary);
+            background: var(--primary-light);
+            border: 1px solid var(--primary-border);
+            color: var(--primary);
             display: flex;
             align-items: center;
             gap: 0.5rem;
         }
 
         .meta-pill .dot {
-            width: 6px;
-            height: 6px;
+            width: 7px;
+            height: 7px;
             border-radius: 50%;
-            background: var(--accent-emerald);
+            background: var(--primary);
+            box-shadow: 0 0 8px rgba(59, 130, 246, 0.6);
         }
 
-        /* Main Asymmetric Studio Layout */
+        /* Main Studio Layout */
         .workspace {
             display: grid;
             grid-template-columns: 420px 1fr;
-            min-height: calc(100vh - 75px);
+            min-height: calc(100vh - 73px);
         }
 
         @media (max-width: 1100px) {
@@ -145,20 +204,22 @@
             display: flex;
             flex-direction: column;
             gap: 2rem;
+            box-shadow: var(--shadow-sm);
         }
 
         .deck-title-group h2 {
             font-family: var(--font-display);
-            font-size: 2rem;
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-            font-style: italic;
+            font-size: 2.1rem;
+            font-weight: 800;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+            margin-bottom: 0.3rem;
         }
 
         .deck-title-group p {
             color: var(--text-secondary);
-            font-size: 0.9rem;
-            line-height: 1.4;
+            font-size: 0.92rem;
+            line-height: 1.5;
         }
 
         /* Input Block */
@@ -175,10 +236,11 @@
         }
 
         .input-label {
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
+            font-family: var(--font-body);
+            font-size: 0.85rem;
+            font-weight: 700;
             text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.05em;
             color: var(--text-secondary);
             display: flex;
             align-items: center;
@@ -187,16 +249,16 @@
         }
 
         .input-label i {
-            color: var(--accent-gold);
+            color: var(--primary);
         }
 
-        /* Minimalist File Drop Zone */
+        /* Clean White Drop Zone Card */
         .file-box {
             position: relative;
             height: 160px;
-            border: 1px dashed var(--border);
+            border: 1.5px dashed #cbd5e1;
             border-radius: var(--radius-md);
-            background: var(--surface-elevated);
+            background: var(--bg);
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -207,10 +269,11 @@
             overflow: hidden;
         }
 
-        .file-box:hover, .file-box.drag-over {
-            border-color: var(--accent-gold);
-            background: var(--surface-hover);
-            box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+        .file-box:hover,
+        .file-box.drag-over {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
         }
 
         .file-box input[type="file"] {
@@ -225,18 +288,19 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.6rem;
             color: var(--text-tertiary);
             text-align: center;
         }
 
         .file-box-placeholder i {
-            font-size: 1.5rem;
-            color: var(--text-secondary);
+            font-size: 1.75rem;
+            color: var(--primary);
         }
 
         .file-box-placeholder span {
             font-size: 0.85rem;
+            font-weight: 600;
             color: var(--text-secondary);
         }
 
@@ -257,42 +321,167 @@
         }
 
         .chip {
-            font-family: var(--font-mono);
-            font-size: 0.72rem;
-            padding: 0.35rem 0.75rem;
-            background: rgba(255, 255, 255, 0.03);
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 0.4rem 0.85rem;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: var(--radius-sharp);
+            border-radius: var(--radius-pill);
             color: var(--text-secondary);
             cursor: pointer;
             transition: var(--transition);
+            box-shadow: var(--shadow-sm);
         }
 
-        .chip:hover, .chip.active-chip {
-            border-color: var(--accent-gold);
+        .chip:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
+            transform: translateY(-1px);
+        }
+
+        .chip.active-chip {
+            border-color: var(--primary);
+            color: #ffffff;
+            background: var(--primary);
+            box-shadow: var(--shadow-blue);
+        }
+
+        /* Preset Style Gallery Grid */
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.6rem;
+            max-height: 235px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .preset-grid::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .preset-grid::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .preset-card {
+            background: var(--surface);
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.45rem;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            position: relative;
+        }
+
+        .preset-card:hover {
+            border-color: var(--primary-border);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .preset-card.active {
+            border-color: var(--primary);
+            background: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+        }
+
+        .preset-img-wrap {
+            position: relative;
+            width: 100%;
+            height: 62px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: var(--surface-elevated);
+        }
+
+        .preset-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: var(--transition);
+        }
+
+        .preset-card:hover .preset-img-wrap img {
+            transform: scale(1.06);
+        }
+
+        .preset-check-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #ffffff;
+            font-size: 0.65rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.6);
+            transition: var(--transition);
+        }
+
+        .preset-card.active .preset-check-badge {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .preset-info {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.25;
+        }
+
+        .preset-title {
+            font-size: 0.73rem;
+            font-weight: 700;
             color: var(--text-primary);
-            background: rgba(245, 158, 11, 0.12);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .preset-artist {
+            font-size: 0.65rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
         /* Slider Block */
         .slider-box {
-            background: var(--surface-elevated);
+            background: var(--surface);
             padding: 1.25rem;
             border-radius: var(--radius-md);
             border: 1px solid var(--border);
+            box-shadow: var(--shadow-sm);
         }
 
         .slider-header-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 0.75rem;
-            font-family: var(--font-mono);
-            font-size: 0.8rem;
+            font-family: var(--font-body);
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-secondary);
+            letter-spacing: 0.05em;
         }
 
         .slider-val {
-            color: var(--accent-gold);
-            font-weight: 700;
+            color: var(--primary);
+            font-weight: 800;
+            font-family: var(--font-mono);
         }
 
         .range-slider {
@@ -300,7 +489,7 @@
             appearance: none;
             width: 100%;
             height: 6px;
-            background: var(--surface);
+            background: var(--surface-elevated);
             border-radius: 3px;
             outline: none;
         }
@@ -308,46 +497,47 @@
         .range-slider::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 18px;
-            height: 18px;
+            width: 20px;
+            height: 20px;
             border-radius: 50%;
-            background: var(--accent-gold);
+            background: var(--primary);
             cursor: pointer;
-            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+            border: 2px solid #ffffff;
             transition: var(--transition);
         }
 
         .range-slider::-webkit-slider-thumb:hover {
-            transform: scale(1.25);
+            transform: scale(1.2);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.6);
         }
 
-        /* Action Trigger Button */
+        /* Vibrant Blue Primary Button */
         .btn-submit {
             width: 100%;
             padding: 1.1rem;
-            background: var(--text-primary);
-            color: var(--bg);
+            background: var(--primary-gradient);
+            color: #ffffff;
             border: none;
-            border-radius: var(--radius-md);
-            font-family: var(--font-mono);
-            font-size: 0.9rem;
+            border-radius: 10px;
+            font-family: var(--font-body);
+            font-size: 0.95rem;
             font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
+            letter-spacing: 0.02em;
             cursor: pointer;
             transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.75rem;
+            gap: 0.65rem;
             margin-top: auto;
+            box-shadow: var(--shadow-blue);
         }
 
         .btn-submit:hover {
-            background: var(--accent-gold);
-            color: #000;
-            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
             transform: translateY(-2px);
+            box-shadow: 0 12px 28px -4px rgba(59, 130, 246, 0.5);
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
         }
 
         /* Right Side: Canvas Studio Workspace */
@@ -356,13 +546,6 @@
             display: flex;
             flex-direction: column;
             gap: 2.5rem;
-            background: rgba(9, 10, 15, 0.4);
-        }
-
-        .studio-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
         }
 
         .studio-header h1 {
@@ -370,14 +553,15 @@
             font-size: 3rem;
             font-weight: 800;
             line-height: 1.1;
+            color: var(--text-primary);
+            letter-spacing: -1px;
         }
 
         .studio-header h1 span {
-            font-style: italic;
-            color: var(--accent-gold);
+            color: var(--primary);
         }
 
-        /* Active Comparison Loupe Showcase */
+        /* Showcase Stage Box */
         .showcase-stage {
             position: relative;
             width: 100%;
@@ -389,21 +573,37 @@
             display: flex;
             align-items: center;
             justify-content: center;
+            box-shadow: var(--shadow-lg);
         }
 
         .empty-stage-state {
             text-align: center;
-            color: var(--text-tertiary);
+            color: var(--text-secondary);
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 1rem;
+            gap: 1.25rem;
+            padding: 2rem;
         }
 
-        .empty-stage-state i {
-            font-size: 3rem;
-            color: var(--text-secondary);
-            opacity: 0.4;
+        .empty-icon-circle {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.15);
+        }
+
+        .empty-title {
+            font-family: var(--font-display);
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         /* Interactive Split Comparison Slider */
@@ -427,15 +627,15 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
-            background: #000;
+            background: #f8fafc;
         }
 
         .split-layer-overlay {
             width: 50%;
             overflow: hidden;
             z-index: 2;
-            border-right: 2px solid var(--accent-gold);
-            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+            border-right: 3px solid var(--primary);
+            box-shadow: 6px 0 24px rgba(59, 130, 246, 0.25);
         }
 
         .split-divider-line {
@@ -443,8 +643,8 @@
             top: 0;
             bottom: 0;
             left: 50%;
-            width: 2px;
-            background: var(--accent-gold);
+            width: 3px;
+            background: var(--primary);
             z-index: 10;
             cursor: ew-resize;
             transform: translateX(-50%);
@@ -455,35 +655,44 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 48px;
-            height: 48px;
+            width: 46px;
+            height: 46px;
             border-radius: 50%;
-            background: var(--bg);
-            border: 2px solid var(--accent-gold);
-            color: var(--accent-gold);
+            background: var(--primary);
+            border: 3px solid #ffffff;
+            color: #ffffff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.9rem;
-            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+            font-size: 1rem;
+            box-shadow: 0 4px 16px rgba(59, 130, 246, 0.5);
         }
 
         .stage-badge {
             position: absolute;
             bottom: 1.5rem;
-            font-family: var(--font-mono);
-            font-size: 0.75rem;
-            padding: 0.4rem 0.9rem;
+            font-family: var(--font-body);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.45rem 1rem;
             border-radius: var(--radius-pill);
-            background: rgba(9, 10, 15, 0.8);
-            backdrop-filter: blur(8px);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(12px);
             border: 1px solid var(--border);
             z-index: 5;
-            text-transform: uppercase;
+            box-shadow: var(--shadow-md);
+            letter-spacing: 0.02em;
         }
 
-        .badge-left { left: 1.5rem; color: var(--accent-gold); }
-        .badge-right { right: 1.5rem; color: var(--text-secondary); }
+        .badge-left {
+            left: 1.5rem;
+            color: var(--primary);
+        }
+
+        .badge-right {
+            right: 1.5rem;
+            color: var(--text-secondary);
+        }
 
         /* Output Toolbar */
         .stage-toolbar {
@@ -493,35 +702,40 @@
         }
 
         .btn-tool {
-            padding: 0.75rem 1.5rem;
-            border-radius: var(--radius-md);
-            background: var(--surface-elevated);
+            padding: 0.8rem 1.6rem;
+            border-radius: 10px;
+            background: var(--surface);
             border: 1px solid var(--border);
             color: var(--text-primary);
-            font-family: var(--font-mono);
-            font-size: 0.85rem;
+            font-family: var(--font-body);
+            font-size: 0.88rem;
+            font-weight: 600;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.55rem;
             cursor: pointer;
             transition: var(--transition);
+            box-shadow: var(--shadow-sm);
         }
 
         .btn-tool:hover {
-            border-color: var(--accent-gold);
-            color: var(--accent-gold);
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-light);
             transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
         }
 
         /* Error Box */
         .error-banner {
             padding: 1rem 1.5rem;
             border-radius: var(--radius-md);
-            background: rgba(244, 63, 94, 0.1);
-            border: 1px solid rgba(244, 63, 94, 0.3);
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.25);
             color: var(--accent-rose);
             font-size: 0.9rem;
+            font-weight: 600;
             display: flex;
             align-items: center;
             gap: 0.75rem;
@@ -531,7 +745,7 @@
         .loader-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(9, 10, 15, 0.92);
+            background: rgba(248, 250, 252, 0.92);
             backdrop-filter: blur(20px);
             z-index: 999;
             display: flex;
@@ -552,52 +766,62 @@
         .loader-spin-cube {
             width: 50px;
             height: 50px;
-            border: 2px solid var(--accent-gold);
+            border: 3px solid var(--primary);
+            border-radius: 12px;
             animation: cubeRotate 1.5s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
         }
 
         @keyframes cubeRotate {
-            0% { transform: rotate(0deg) scale(1); }
-            50% { transform: rotate(180deg) scale(0.8); border-color: var(--accent-violet); }
-            100% { transform: rotate(360deg) scale(1); }
+            0% {
+                transform: rotate(0deg) scale(1);
+            }
+
+            50% {
+                transform: rotate(180deg) scale(0.85);
+                border-color: #8b5cf6;
+            }
+
+            100% {
+                transform: rotate(360deg) scale(1);
+            }
         }
 
         .loader-title {
             font-family: var(--font-display);
-            font-size: 1.75rem;
-            font-style: italic;
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--text-primary);
         }
     </style>
 </head>
+
 <body>
 
     <!-- Loading Overlay -->
     <div class="loader-overlay" id="loaderOverlay">
         <div class="loader-spin-cube"></div>
-        <div class="loader-title">Synthesizing Neural Artistry</div>
-        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-tertiary);">EXECUTING ADAIN VGG-19 TENSOR PASS</div>
+        <div class="loader-title">Synthesizing Neural Artistry<span class="blue-dot">.</span></div>
+        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">EXECUTING ADAIN
+            VGG-19 TENSOR PASS</div>
     </div>
 
     <!-- Header Navbar -->
     <header class="header">
         <a href="/" class="brand-mark">
-            <div class="brand-symbol">A</div>
-            <div class="brand-name">ATELIER</div>
+            <div class="brand-symbol">AS</div>
+            <div class="brand-name">AdaStyl<span class="blue-dot">.</span></div>
         </a>
-        
-        <div class="meta-pill">
-            <div class="dot"></div>
-            <span>ENGINE: PYTORCH ADAIN</span>
-        </div>
     </header>
 
     <!-- Workspace Grid -->
     <div class="workspace">
-        
+
         <!-- Left: Control Deck -->
         <aside class="control-deck">
             <div class="deck-title-group">
-                <h2>Studio Deck</h2>
+                <div class="kicker-tag"><span class="kicker-line"></span> CONTROL DECK</div>
+                <h2>Studio Deck<span class="blue-dot">.</span></h2>
                 <p>Configure input tensors and adjust style weighting factor.</p>
             </div>
 
@@ -615,53 +839,84 @@
                 <input type="hidden" id="style_path" name="style_path" value="{{ form.style_path.data or '' }}">
 
                 <div style="display: flex; flex-direction: column; gap: 1.75rem;">
-                    
+
                     <!-- 1. Content Input -->
                     <div class="input-block">
                         <div class="input-label-row">
-                            <label class="input-label" for="content"><i class="fa-regular fa-file-image"></i> 01. Content Structure</label>
+                            <label class="input-label" for="content"><i class="fa-regular fa-file-image"></i> 01.
+                                Content Structure</label>
                         </div>
 
                         <div class="file-box" id="contentBox">
-                            <input type="file" id="content" name="content" accept="image/*" aria-label="Upload Content Image" onchange="previewUpload(this, 'contentImg', 'contentHolder')">
-                            
-                            <div class="file-box-placeholder" id="contentHolder" {% if content_image %}style="display:none;"{% endif %}>
-                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                            <input type="file" id="content" name="content" accept="image/*"
+                                aria-label="Upload Content Image"
+                                onchange="previewUpload(this, 'contentImg', 'contentHolder')">
+
+                            <div class="file-box-placeholder" id="contentHolder" {% if content_image
+                                %}style="display:none;" {% endif %}>
+                                <i class="fa-solid fa-cloud-arrow-up"></i>
                                 <span>Select or Drag Content Image</span>
                             </div>
 
-                            <img id="contentImg" class="file-box-preview" 
-                                 src="{% if content_image %}{{ url_for('send_image', filename=content_image) }}{% endif %}" 
-                                 {% if content_image %}style="display:block;"{% endif %} alt="Content Preview">
-                        </div>
-
-                        <div class="chip-group">
-                            <div class="chip" id="chip-brad_pitt" onclick="applyPreset('content', 'brad_pitt.jpg', this)">+ Sample: Brad Pitt</div>
+                            <img id="contentImg" class="file-box-preview"
+                                src="{% if content_image %}{{ url_for('send_image', filename=content_image) }}{% endif %}"
+                                {% if content_image %}style="display:block;" {% endif %}
+                                onerror="this.style.display='none'; const contentHolder=document.getElementById('contentHolder'); if(contentHolder) contentHolder.style.display='flex';"
+                                alt="Content Preview">
                         </div>
                     </div>
 
                     <!-- 2. Style Input -->
                     <div class="input-block">
                         <div class="input-label-row">
-                            <label class="input-label" for="style"><i class="fa-solid fa-palette"></i> 02. Style Palette</label>
+                            <label class="input-label" for="style"><i class="fa-solid fa-palette"></i> 02. Style
+                                Palette</label>
                         </div>
 
                         <div class="file-box" id="styleBox">
-                            <input type="file" id="style" name="style" accept="image/*" aria-label="Upload Style Image" onchange="previewUpload(this, 'styleImg', 'styleHolder')">
-                            
-                            <div class="file-box-placeholder" id="styleHolder" {% if style_image %}style="display:none;"{% endif %}>
+                            <input type="file" id="style" name="style" accept="image/*" aria-label="Upload Style Image"
+                                onchange="previewUpload(this, 'styleImg', 'styleHolder')">
+
+                            <div class="file-box-placeholder" id="styleHolder" {% if style_image %}style="display:none;"
+                                {% endif %}>
                                 <i class="fa-solid fa-paintbrush"></i>
                                 <span>Select or Drag Style Artwork</span>
                             </div>
 
-                            <img id="styleImg" class="file-box-preview" 
-                                 src="{% if style_image %}{{ url_for('send_image', filename=style_image) }}{% endif %}" 
-                                 {% if style_image %}style="display:block;"{% endif %} alt="Style Preview">
+                            <img id="styleImg" class="file-box-preview"
+                                src="{% if style_image %}{% if is_preset_style %}{{ url_for('send_style_data', filename=style_image) }}{% else %}{{ url_for('send_image', filename=style_image) }}{% endif %}{% endif %}"
+                                {% if style_image %}style="display:block;" {% endif %}
+                                onerror="this.style.display='none'; const styleHolder=document.getElementById('styleHolder'); if(styleHolder) styleHolder.style.display='flex';"
+                                alt="Style Preview">
                         </div>
 
-                        <div class="chip-group">
-                            <div class="chip" id="chip-picasso_nude" onclick="applyPreset('style', 'picasso_seated_nude_hr.jpg', this)">+ Picasso Nude</div>
-                            <div class="chip" id="chip-sketch" onclick="applyPreset('style', 'sketch.png', this)">+ Pencil Sketch</div>
+                        <!-- Preset Style Gallery Grid -->
+                        <div class="preset-gallery-section" style="margin-top: 0.75rem;">
+                            <div class="preset-section-label"
+                                style="font-size: 0.78rem; font-weight: 700; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.6rem; display: flex; align-items: center; justify-content: space-between;">
+                                <span><i class="fa-solid fa-shapes"
+                                        style="color: var(--primary); margin-right: 0.35rem;"></i> Preset
+                                    Artworks</span>
+                                <span
+                                    style="font-weight: 600; font-size: 0.72rem; text-transform: none; color: var(--text-secondary);">Click
+                                    to select</span>
+                            </div>
+                            <div class="preset-grid">
+                                {% for item in preset_styles %}
+                                <div class="preset-card {% if style_image == item.filename %}active{% endif %}"
+                                    onclick="selectPresetStyle('{{ item.filename }}', this.querySelector('img').src, this)">
+                                    <div class="preset-img-wrap">
+                                        <img src="{{ url_for('send_style_data', filename=item.filename) }}"
+                                            alt="{{ item.title }}" loading="lazy">
+                                        <div class="preset-check-badge"><i class="fa-solid fa-check"></i></div>
+                                    </div>
+                                    <div class="preset-info">
+                                        <span class="preset-title">{{ item.title }}</span>
+                                        <span class="preset-artist">{{ item.subtitle }}</span>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
                         </div>
                     </div>
 
@@ -671,15 +926,14 @@
                             <label for="alpha">STYLE WEIGHT (&alpha;)</label>
                             <span class="slider-val" id="alphaDisplay">{{ form.alpha.data or 1.0 }}</span>
                         </div>
-                        <input type="range" class="range-slider" name="alpha" id="alpha" 
-                               min="0.0" max="1.0" step="0.05" 
-                               value="{{ form.alpha.data or 1.0 }}" 
-                               oninput="document.getElementById('alphaDisplay').innerText = this.value">
+                        <input type="range" class="range-slider" name="alpha" id="alpha" min="0.0" max="1.0" step="0.05"
+                            value="{{ form.alpha.data or 1.0 }}"
+                            oninput="document.getElementById('alphaDisplay').innerText = this.value">
                     </div>
 
                     <!-- Submit Button -->
                     <button type="submit" class="btn-submit">
-                        <i class="fa-solid fa-terminal"></i> Generate Neural Art
+                        <span>Generate Neural Art</span> <i class="fa-solid fa-arrow-right"></i>
                     </button>
                 </div>
             </form>
@@ -689,8 +943,10 @@
         <main class="canvas-studio">
             <div class="studio-header">
                 <div>
-                    <h1>Neural <span>Canvas</span></h1>
-                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Adaptive Instance Normalization Feature Fusion Workspace</p>
+                    <div class="kicker-tag"><span class="kicker-line"></span> ADASTYL NEURAL SYNTHESIS</div>
+                    <h1>Neural <span>Canvas</span><span class="blue-dot">.</span></h1>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem; font-size: 0.95rem;">Real-Time Neural
+                        Style Transfer powered by PyTorch &amp; Adaptive Instance Normalization (AdaIN)</p>
                 </div>
             </div>
 
@@ -706,7 +962,8 @@
 
                     <!-- Foreground Clipped: Stylized Result -->
                     <div class="split-layer split-layer-overlay" id="splitOverlay">
-                        <img id="splitOverlayImg" src="{{ url_for('send_image', filename=result_image) }}" alt="Stylized Result Image">
+                        <img id="splitOverlayImg" src="{{ url_for('send_image', filename=result_image) }}"
+                            alt="Stylized Result Image">
                     </div>
 
                     <div class="stage-badge badge-left">Stylized Neural Result</div>
@@ -722,9 +979,10 @@
                 {% else %}
                 <!-- Empty Placeholder State -->
                 <div class="empty-stage-state">
-                    <i class="fa-solid fa-compass-drafting"></i>
-                    <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--text-secondary);">Canvas Awaiting Synthesis</div>
-                    <p style="font-size: 0.85rem; max-width: 360px;">Upload content &amp; style images on the left deck and click <b>Generate Neural Art</b> to render.</p>
+                    <div class="empty-icon-circle"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+                    <div class="empty-title">Canvas Awaiting Synthesis<span class="blue-dot">.</span></div>
+                    <p style="font-size: 0.9rem; max-width: 380px; line-height: 1.6;">Upload content &amp; style images
+                        on the left deck and click <b>Generate Neural Art</b> to render.</p>
                 </div>
                 {% endif %}
             </div>
@@ -732,10 +990,12 @@
             <!-- Toolbar Actions -->
             {% if result_image %}
             <div class="stage-toolbar">
-                <a href="{{ url_for('send_image', filename=result_image) }}" download="{{ result_image }}" class="btn-tool">
+                <a href="{{ url_for('send_image', filename=result_image) }}" download="{{ result_image }}"
+                    class="btn-tool">
                     <i class="fa-solid fa-arrow-down-to-line"></i> Download Master HD
                 </a>
-                <a href="{{ url_for('send_image', filename=result_image) }}" target="_blank" rel="noopener noreferrer" class="btn-tool">
+                <a href="{{ url_for('send_image', filename=result_image) }}" target="_blank" rel="noopener noreferrer"
+                    class="btn-tool">
                     <i class="fa-solid fa-expand"></i> Fullscreen
                 </a>
             </div>
@@ -751,41 +1011,48 @@
             const file = input.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = function(e) {
+                reader.onload = function (e) {
                     const img = document.getElementById(imgId);
                     const holder = document.getElementById(holderId);
                     img.src = e.target.result;
                     img.style.display = 'block';
                     if (holder) holder.style.display = 'none';
+
+                    if (imgId === 'styleImg') {
+                        document.getElementById('style_path').value = '';
+                        document.querySelectorAll('.preset-card').forEach(card => card.classList.remove('active'));
+                    } else if (imgId === 'contentImg') {
+                        document.getElementById('content_path').value = '';
+                    }
                 };
                 reader.readAsDataURL(file);
             }
         }
 
-        // Apply Preset Sample
-        function applyPreset(type, filename, element) {
-            if (type === 'content') {
-                document.getElementById('content').value = ""; // Clear file picker
-                document.getElementById('content_path').value = filename;
-                const img = document.getElementById('contentImg');
-                img.src = '/examples/' + filename;
+        // Preset Style Selection
+        function selectPresetStyle(filename, imgUrl, cardElem) {
+            document.getElementById('style_path').value = filename;
+
+            const fileInput = document.getElementById('style');
+            if (fileInput) fileInput.value = '';
+
+            const img = document.getElementById('styleImg');
+            const holder = document.getElementById('styleHolder');
+            if (img) {
+                img.src = imgUrl;
                 img.style.display = 'block';
-                document.getElementById('contentHolder').style.display = 'none';
-            } else if (type === 'style') {
-                document.getElementById('style').value = ""; // Clear file picker
-                document.getElementById('style_path').value = filename;
-                const img = document.getElementById('styleImg');
-                img.src = '/examples/' + filename;
-                img.style.display = 'block';
-                document.getElementById('styleHolder').style.display = 'none';
+            }
+            if (holder) {
+                holder.style.display = 'none';
             }
 
-            if (element) {
-                const parent = element.parentElement;
-                parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active-chip'));
-                element.classList.add('active-chip');
+            document.querySelectorAll('.preset-card').forEach(card => card.classList.remove('active'));
+            if (cardElem) {
+                cardElem.classList.add('active');
             }
         }
+
+
 
         // Setup File Box Drag & Drop visual highlights
         ['contentBox', 'styleBox'].forEach(boxId => {
@@ -802,7 +1069,7 @@
         });
 
         // Trigger Loader
-        document.getElementById('atelierForm').addEventListener('submit', function() {
+        document.getElementById('atelierForm').addEventListener('submit', function () {
             document.getElementById('loaderOverlay').classList.add('active');
         });
 
@@ -864,4 +1131,5 @@
         }
     </script>
 </body>
+
 </html>

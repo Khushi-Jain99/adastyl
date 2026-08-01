@@ -14,12 +14,16 @@ from utils.models import VGGEncoder, Decoder
 from utils.utils import adaptive_instance_normalization, calc_mean_std
 
 
+import tempfile
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+UPLOAD_DIR = os.path.join(tempfile.gettempdir(), 'adastyl_uploads')
+os.makedirs(UPLOAD_DIR, exist_ok=True)
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'supersecretkey'
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+app.config['UPLOAD_FOLDER'] = UPLOAD_DIR
 app.config['ALLOWED_EXTENSIONS'] = {'png', 'jpg', 'jpeg'}
-
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 class UploadForm(FlaskForm):
     content = FileField('Content Image')
@@ -33,13 +37,46 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 vgg_path = os.path.join(BASE_DIR, 'vgg_normalised.pth')
-decoder_path = os.path.join(BASE_DIR, 'experiment', 'final_exp', 'decoder_final.pth')
+decoder_path = os.path.join(BASE_DIR, 'decoder.pth')
 
 encoder = VGGEncoder(vgg_path).to(device)
 decoder = Decoder().to(device)
 
-if os.path.exists(decoder_path):
-    decoder.load_state_dict(torch.load(decoder_path, map_location=device))
+def get_decoder_weights(model, device):
+    if os.path.exists(decoder_path) and os.path.getsize(decoder_path) > 1000:
+        try:
+            model.load_state_dict(torch.load(decoder_path, map_location=device))
+            print(f"Loaded decoder from {decoder_path}")
+            return True
+        except Exception as e:
+            print(f"Failed loading decoder from {decoder_path}: {e}")
+
+    import urllib.request
+    import ssl
+    ctx = ssl.create_default_context()
+    ctx.check_hostname = False
+    ctx.verify_mode = ssl.CERT_NONE
+
+    urls = [
+        "https://huggingface.co/BhupatiNadar/adain-style-transfer-models/resolve/main/decoder_final.pth",
+        "https://huggingface.co/wb21/AdaIN2017-32BS/resolve/main/decoder_iter_0004500.pth"
+    ]
+    os.makedirs(os.path.dirname(decoder_path), exist_ok=True)
+    for url in urls:
+        try:
+            print(f"Downloading trained decoder weights from {url}...")
+            req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0'})
+            with urllib.request.urlopen(req, context=ctx) as response, open(decoder_path, 'wb') as out_file:
+                out_file.write(response.read())
+            if os.path.exists(decoder_path) and os.path.getsize(decoder_path) > 1000:
+                model.load_state_dict(torch.load(decoder_path, map_location=device))
+                print(f"Successfully downloaded and loaded decoder to {decoder_path}")
+                return True
+        except Exception as e:
+            print(f"Mirror download failed for decoder from {url}: {e}")
+    return False
+
+get_decoder_weights(decoder, device)
 
 encoder.eval()
 decoder.eval()
@@ -83,6 +120,32 @@ def save_image(image, path):
 
 
 
+def resolve_image_path(filename):
+    if not filename:
+        return None
+    upload_p = os.path.join(app.config['UPLOAD_FOLDER'], filename)
+    if os.path.exists(upload_p):
+        return upload_p
+    style_p = os.path.join(BASE_DIR, 'style_data', filename)
+    if os.path.exists(style_p):
+        return style_p
+    return upload_p
+
+PRESET_STYLES = [
+    {"filename": "la_muse.jpg", "title": "La Muse", "subtitle": "Pablo Picasso"},
+    {"filename": "woman_with_hat_matisse.jpg", "title": "Woman with Hat", "subtitle": "Henri Matisse"},
+    {"filename": "mondrian.jpg", "title": "Composition", "subtitle": "Piet Mondrian"},
+    {"filename": "contrast_of_forms.jpg", "title": "Contrast of Forms", "subtitle": "Fernand Léger"},
+    {"filename": "flower_of_life.jpg", "title": "Flower of Life", "subtitle": "Sacred Geometry"},
+    {"filename": "brushstrokes.jpg", "title": "Brushstrokes", "subtitle": "Expressionism"},
+    {"filename": "picasso_self_portrait.jpg", "title": "Self Portrait", "subtitle": "Pablo Picasso"},
+    {"filename": "sketch.png", "title": "Pencil Sketch", "subtitle": "Monochrome Line Art"},
+    {"filename": "the_resevoir_at_poitiers.jpg", "title": "Reservoir Poitiers", "subtitle": "Post-Impressionism"},
+    {"filename": "woman_in_peasant_dress.jpg", "title": "Peasant Dress", "subtitle": "Kazimir Malevich"},
+    {"filename": "antimonocromatismo.jpg", "title": "Antimonocromatico", "subtitle": "Modern Abstraction"},
+    {"filename": "scene_de_rue.jpg", "title": "Scène de Rue", "subtitle": "Parisian Scene"},
+]
+
 @app.route('/', methods=['GET', 'POST'])
 def index():
     form = UploadForm()
@@ -109,17 +172,22 @@ def index():
             style_filename = form.style_path.data
 
         if content_filename and style_filename:
-            content_path = os.path.join(app.config['UPLOAD_FOLDER'], content_filename)
-            style_path = os.path.join(app.config['UPLOAD_FOLDER'], style_filename)
+            content_path = resolve_image_path(content_filename)
+            style_path = resolve_image_path(style_filename)
             
             try:
+                if not content_path or not os.path.exists(content_path):
+                    raise FileNotFoundError(f"Content image not found: {content_filename}")
+                if not style_path or not os.path.exists(style_path):
+                    raise FileNotFoundError(f"Style image not found: {style_filename}")
+
                 content_image = Image.open(content_path).convert('RGB')
                 style_image = Image.open(style_path).convert('RGB')
 
                 alpha = float(form.alpha.data)
                 stylized_image = style_transfer(content_image, style_image, encoder, decoder, alpha, device)
 
-                result_filename = 'stylized_' + content_filename
+                result_filename = 'stylized_' + os.path.basename(content_filename)
                 result_path = os.path.join(app.config['UPLOAD_FOLDER'], result_filename)
                 save_image(stylized_image, result_path)
                 
@@ -127,18 +195,39 @@ def index():
             except Exception as e:
                 error = str(e)
     else:
-        if not content_filename:
-            error = 'Please upload content image'
-        if not style_filename:
-            error = 'Please upload style image'
+        if request.method == 'POST':
+            if not content_filename:
+                error = 'Please upload a content image'
+            if not style_filename:
+                error = 'Please select or upload a style image'
 
-    return render_template('index.html', form=form, result_image=result_image, content_image=content_filename,
-                           style_image=style_filename, error=error)
+    # Determine preview URLs
+    is_preset_style = False
+    if style_filename:
+        style_in_data = os.path.join(BASE_DIR, 'style_data', style_filename)
+        if os.path.exists(style_in_data) and not os.path.exists(os.path.join(app.config['UPLOAD_FOLDER'], style_filename)):
+            is_preset_style = True
+
+    return render_template(
+        'index.html', 
+        form=form, 
+        result_image=result_image, 
+        content_image=content_filename,
+        style_image=style_filename,
+        is_preset_style=is_preset_style,
+        preset_styles=PRESET_STYLES,
+        error=error
+    )
 
 
 @app.route('/uploads/<filename>')
 def send_image(filename):
     return send_from_directory(app.config['UPLOAD_FOLDER'], filename)
+
+
+@app.route('/style_data/<filename>')
+def send_style_data(filename):
+    return send_from_directory(os.path.join(BASE_DIR, 'style_data'), filename)
 
 
 @app.route('/examples/<path:filename>')
