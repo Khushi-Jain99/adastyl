@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATELIER // Neural Style Transfer Engine</title>
+
+    <!-- Google Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom High-Fashion Neo-Modernist Styling -->
+    <style>
+        :root {
+            --bg: #090a0f;
+            --surface: #12141c;
+            --surface-elevated: #1a1d29;
+            --surface-hover: #222636;
+            
+            --accent-gold: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-violet: #8b5cf6;
+            --accent-rose: #f43f5e;
+            
+            --border: rgba(255, 255, 255, 0.08);
+            --border-active: rgba(245, 158, 11, 0.6);
+            
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-tertiary: #64748b;
+            
+            --font-display: 'Playfair Display', serif;
+            --font-body: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --radius-sharp: 4px;
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-pill: 100px;
+            
+            --transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(245, 158, 11, 0.05) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(139, 92, 246, 0.05) 0%, transparent 45%);
+            background-attachment: fixed;
+        }
+
+        /* Top Minimalist Header */
+        .header {
+            padding: 1.5rem 3rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(9, 10, 15, 0.8);
+            backdrop-filter: blur(16px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            text-decoration: none;
+        }
+
+        .brand-symbol {
+            width: 38px;
+            height: 38px;
+            background: var(--text-primary);
+            color: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: var(--radius-sharp);
+        }
+
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: var(--text-primary);
+        }
+
+        .meta-pill {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: var(--radius-pill);
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .meta-pill .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+        }
+
+        /* Main Asymmetric Studio Layout */
+        .workspace {
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            min-height: calc(100vh - 75px);
+        }
+
+        @media (max-width: 1100px) {
+            .workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Left Side: Control Deck Panel */
+        .control-deck {
+            padding: 2.5rem 2rem;
+            border-right: 1px solid var(--border);
+            background: var(--surface);
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .deck-title-group h2 {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-style: italic;
+        }
+
+        .deck-title-group p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        /* Input Block */
+        .input-block {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .input-label-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .input-label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .input-label i {
+            color: var(--accent-gold);
+        }
+
+        /* Minimalist File Drop Zone */
+        .file-box {
+            position: relative;
+            height: 160px;
+            border: 1px dashed var(--border);
+            border-radius: var(--radius-md);
+            background: var(--surface-elevated);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            overflow: hidden;
+        }
+
+        .file-box:hover, .file-box.drag-over {
+            border-color: var(--accent-gold);
+            background: var(--surface-hover);
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.15);
+        }
+
+        .file-box input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .file-box-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-tertiary);
+            text-align: center;
+        }
+
+        .file-box-placeholder i {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .file-box-placeholder span {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .file-box-preview {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: calc(var(--radius-md) - 2px);
+            z-index: 5;
+            display: none;
+        }
+
+        /* Preset Chips */
+        .chip-group {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            padding: 0.35rem 0.75rem;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sharp);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .chip:hover, .chip.active-chip {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+            background: rgba(245, 158, 11, 0.12);
+        }
+
+        /* Slider Block */
+        .slider-box {
+            background: var(--surface-elevated);
+            padding: 1.25rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+        }
+
+        .slider-header-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+        }
+
+        .slider-val {
+            color: var(--accent-gold);
+            font-weight: 700;
+        }
+
+        .range-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: var(--surface);
+            border-radius: 3px;
+            outline: none;
+        }
+
+        .range-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: var(--accent-gold);
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(245, 158, 11, 0.4);
+            transition: var(--transition);
+        }
+
+        .range-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.25);
+        }
+
+        /* Action Trigger Button */
+        .btn-submit {
+            width: 100%;
+            padding: 1.1rem;
+            background: var(--text-primary);
+            color: var(--bg);
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: var(--font-mono);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+            margin-top: auto;
+        }
+
+        .btn-submit:hover {
+            background: var(--accent-gold);
+            color: #000;
+            box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Right Side: Canvas Studio Workspace */
+        .canvas-studio {
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2.5rem;
+            background: rgba(9, 10, 15, 0.4);
+        }
+
+        .studio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .studio-header h1 {
+            font-family: var(--font-display);
+            font-size: 3rem;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .studio-header h1 span {
+            font-style: italic;
+            color: var(--accent-gold);
+        }
+
+        /* Active Comparison Loupe Showcase */
+        .showcase-stage {
+            position: relative;
+            width: 100%;
+            height: 580px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border);
+            background: var(--surface);
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-stage-state {
+            text-align: center;
+            color: var(--text-tertiary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .empty-stage-state i {
+            font-size: 3rem;
+            color: var(--text-secondary);
+            opacity: 0.4;
+        }
+
+        /* Interactive Split Comparison Slider */
+        .split-slider {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .split-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .split-layer img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background: #000;
+        }
+
+        .split-layer-overlay {
+            width: 50%;
+            overflow: hidden;
+            z-index: 2;
+            border-right: 2px solid var(--accent-gold);
+            box-shadow: 4px 0 20px rgba(0,0,0,0.5);
+        }
+
+        .split-divider-line {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            background: var(--accent-gold);
+            z-index: 10;
+            cursor: ew-resize;
+            transform: translateX(-50%);
+        }
+
+        .split-handle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg);
+            border: 2px solid var(--accent-gold);
+            color: var(--accent-gold);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        .stage-badge {
+            position: absolute;
+            bottom: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 0.4rem 0.9rem;
+            border-radius: var(--radius-pill);
+            background: rgba(9, 10, 15, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border);
+            z-index: 5;
+            text-transform: uppercase;
+        }
+
+        .badge-left { left: 1.5rem; color: var(--accent-gold); }
+        .badge-right { right: 1.5rem; color: var(--text-secondary); }
+
+        /* Output Toolbar */
+        .stage-toolbar {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+        }
+
+        .btn-tool {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius-md);
+            background: var(--surface-elevated);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .btn-tool:hover {
+            border-color: var(--accent-gold);
+            color: var(--accent-gold);
+            transform: translateY(-2px);
+        }
+
+        /* Error Box */
+        .error-banner {
+            padding: 1rem 1.5rem;
+            border-radius: var(--radius-md);
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.3);
+            color: var(--accent-rose);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        /* Loading Screen Overlay */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 10, 15, 0.92);
+            backdrop-filter: blur(20px);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        .loader-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .loader-spin-cube {
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--accent-gold);
+            animation: cubeRotate 1.5s ease-in-out infinite;
+        }
+
+        @keyframes cubeRotate {
+            0% { transform: rotate(0deg) scale(1); }
+            50% { transform: rotate(180deg) scale(0.8); border-color: var(--accent-violet); }
+            100% { transform: rotate(360deg) scale(1); }
+        }
+
+        .loader-title {
+            font-family: var(--font-display);
+            font-size: 1.75rem;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loader-overlay" id="loaderOverlay">
+        <div class="loader-spin-cube"></div>
+        <div class="loader-title">Synthesizing Neural Artistry</div>
+        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-tertiary);">EXECUTING ADAIN VGG-19 TENSOR PASS</div>
+    </div>
+
+    <!-- Header Navbar -->
+    <header class="header">
+        <a href="/" class="brand-mark">
+            <div class="brand-symbol">A</div>
+            <div class="brand-name">ATELIER</div>
+        </a>
+        
+        <div class="meta-pill">
+            <div class="dot"></div>
+            <span>ENGINE: PYTORCH ADAIN</span>
+        </div>
+    </header>
+
+    <!-- Workspace Grid -->
+    <div class="workspace">
+        
+        <!-- Left: Control Deck -->
+        <aside class="control-deck">
+            <div class="deck-title-group">
+                <h2>Studio Deck</h2>
+                <p>Configure input tensors and adjust style weighting factor.</p>
+            </div>
+
+            <!-- Error Banner -->
+            {% if error %}
+            <div class="error-banner">
+                <i class="fa-solid fa-circle-exclamation"></i>
+                <span>{{ error }}</span>
+            </div>
+            {% endif %}
+
+            <form method="POST" enctype="multipart/form-data" id="atelierForm">
+                {{ form.hidden_tag() }}
+                <input type="hidden" id="content_path" name="content_path" value="{{ form.content_path.data or '' }}">
+                <input type="hidden" id="style_path" name="style_path" value="{{ form.style_path.data or '' }}">
+
+                <div style="display: flex; flex-direction: column; gap: 1.75rem;">
+                    
+                    <!-- 1. Content Input -->
+                    <div class="input-block">
+                        <div class="input-label-row">
+                            <label class="input-label" for="content"><i class="fa-regular fa-file-image"></i> 01. Content Structure</label>
+                        </div>
+
+                        <div class="file-box" id="contentBox">
+                            <input type="file" id="content" name="content" accept="image/*" aria-label="Upload Content Image" onchange="previewUpload(this, 'contentImg', 'contentHolder')">
+                            
+                            <div class="file-box-placeholder" id="contentHolder" {% if content_image %}style="display:none;"{% endif %}>
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i>
+                                <span>Select or Drag Content Image</span>
+                            </div>
+
+                            <img id="contentImg" class="file-box-preview" 
+                                 src="{% if content_image %}{{ url_for('send_image', filename=content_image) }}{% endif %}" 
+                                 {% if content_image %}style="display:block;"{% endif %} alt="Content Preview">
+                        </div>
+
+                        <div class="chip-group">
+                            <div class="chip" id="chip-brad_pitt" onclick="applyPreset('content', 'brad_pitt.jpg', this)">+ Sample: Brad Pitt</div>
+                        </div>
+                    </div>
+
+                    <!-- 2. Style Input -->
+                    <div class="input-block">
+                        <div class="input-label-row">
+                            <label class="input-label" for="style"><i class="fa-solid fa-palette"></i> 02. Style Palette</label>
+                        </div>
+
+                        <div class="file-box" id="styleBox">
+                            <input type="file" id="style" name="style" accept="image/*" aria-label="Upload Style Image" onchange="previewUpload(this, 'styleImg', 'styleHolder')">
+                            
+                            <div class="file-box-placeholder" id="styleHolder" {% if style_image %}style="display:none;"{% endif %}>
+                                <i class="fa-solid fa-paintbrush"></i>
+                                <span>Select or Drag Style Artwork</span>
+                            </div>
+
+                            <img id="styleImg" class="file-box-preview" 
+                                 src="{% if style_image %}{{ url_for('send_image', filename=style_image) }}{% endif %}" 
+                                 {% if style_image %}style="display:block;"{% endif %} alt="Style Preview">
+                        </div>
+
+                        <div class="chip-group">
+                            <div class="chip" id="chip-picasso_nude" onclick="applyPreset('style', 'picasso_seated_nude_hr.jpg', this)">+ Picasso Nude</div>
+                            <div class="chip" id="chip-sketch" onclick="applyPreset('style', 'sketch.png', this)">+ Pencil Sketch</div>
+                        </div>
+                    </div>
+
+                    <!-- 3. Alpha Weight Slider -->
+                    <div class="slider-box">
+                        <div class="slider-header-row">
+                            <label for="alpha">STYLE WEIGHT (&alpha;)</label>
+                            <span class="slider-val" id="alphaDisplay">{{ form.alpha.data or 1.0 }}</span>
+                        </div>
+                        <input type="range" class="range-slider" name="alpha" id="alpha" 
+                               min="0.0" max="1.0" step="0.05" 
+                               value="{{ form.alpha.data or 1.0 }}" 
+                               oninput="document.getElementById('alphaDisplay').innerText = this.value">
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-submit">
+                        <i class="fa-solid fa-terminal"></i> Generate Neural Art
+                    </button>
+                </div>
+            </form>
+        </aside>
+
+        <!-- Right: Studio Canvas -->
+        <main class="canvas-studio">
+            <div class="studio-header">
+                <div>
+                    <h1>Neural <span>Canvas</span></h1>
+                    <p style="color: var(--text-secondary); margin-top: 0.5rem;">Adaptive Instance Normalization Feature Fusion Workspace</p>
+                </div>
+            </div>
+
+            <!-- Stage Display -->
+            <div class="showcase-stage">
+                {% if result_image %}
+                <!-- Split Comparison View -->
+                <div class="split-slider" id="splitStage">
+                    <!-- Background: Original Content -->
+                    <div class="split-layer">
+                        <img src="{{ url_for('send_image', filename=content_image) }}" alt="Original Content Image">
+                    </div>
+
+                    <!-- Foreground Clipped: Stylized Result -->
+                    <div class="split-layer split-layer-overlay" id="splitOverlay">
+                        <img id="splitOverlayImg" src="{{ url_for('send_image', filename=result_image) }}" alt="Stylized Result Image">
+                    </div>
+
+                    <div class="stage-badge badge-left">Stylized Neural Result</div>
+                    <div class="stage-badge badge-right">Original Content</div>
+
+                    <!-- Handle Divider -->
+                    <div class="split-divider-line" id="splitDivider">
+                        <div class="split-handle">
+                            <i class="fa-solid fa-left-right"></i>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <!-- Empty Placeholder State -->
+                <div class="empty-stage-state">
+                    <i class="fa-solid fa-compass-drafting"></i>
+                    <div style="font-family: var(--font-display); font-size: 1.5rem; color: var(--text-secondary);">Canvas Awaiting Synthesis</div>
+                    <p style="font-size: 0.85rem; max-width: 360px;">Upload content &amp; style images on the left deck and click <b>Generate Neural Art</b> to render.</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Toolbar Actions -->
+            {% if result_image %}
+            <div class="stage-toolbar">
+                <a href="{{ url_for('send_image', filename=result_image) }}" download="{{ result_image }}" class="btn-tool">
+                    <i class="fa-solid fa-arrow-down-to-line"></i> Download Master HD
+                </a>
+                <a href="{{ url_for('send_image', filename=result_image) }}" target="_blank" rel="noopener noreferrer" class="btn-tool">
+                    <i class="fa-solid fa-expand"></i> Fullscreen
+                </a>
+            </div>
+            {% endif %}
+        </main>
+
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Image Upload Preview
+        function previewUpload(input, imgId, holderId) {
+            const file = input.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById(imgId);
+                    const holder = document.getElementById(holderId);
+                    img.src = e.target.result;
+                    img.style.display = 'block';
+                    if (holder) holder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Apply Preset Sample
+        function applyPreset(type, filename, element) {
+            if (type === 'content') {
+                document.getElementById('content').value = ""; // Clear file picker
+                document.getElementById('content_path').value = filename;
+                const img = document.getElementById('contentImg');
+                img.src = '/examples/' + filename;
+                img.style.display = 'block';
+                document.getElementById('contentHolder').style.display = 'none';
+            } else if (type === 'style') {
+                document.getElementById('style').value = ""; // Clear file picker
+                document.getElementById('style_path').value = filename;
+                const img = document.getElementById('styleImg');
+                img.src = '/examples/' + filename;
+                img.style.display = 'block';
+                document.getElementById('styleHolder').style.display = 'none';
+            }
+
+            if (element) {
+                const parent = element.parentElement;
+                parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active-chip'));
+                element.classList.add('active-chip');
+            }
+        }
+
+        // Setup File Box Drag & Drop visual highlights
+        ['contentBox', 'styleBox'].forEach(boxId => {
+            const box = document.getElementById(boxId);
+            if (box) {
+                box.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    box.classList.add('drag-over');
+                });
+                ['dragleave', 'drop'].forEach(evt => {
+                    box.addEventListener(evt, () => box.classList.remove('drag-over'));
+                });
+            }
+        });
+
+        // Trigger Loader
+        document.getElementById('atelierForm').addEventListener('submit', function() {
+            document.getElementById('loaderOverlay').classList.add('active');
+        });
+
+        // Split Comparison Slider Logic
+        const stage = document.getElementById('splitStage');
+        const overlay = document.getElementById('splitOverlay');
+        const overlayImg = document.getElementById('splitOverlayImg');
+        const divider = document.getElementById('splitDivider');
+
+        if (stage && overlay && divider) {
+            let dragging = false;
+
+            function moveSlider(x) {
+                const rect = stage.getBoundingClientRect();
+                let pos = (x - rect.left) / rect.width;
+                if (pos < 0) pos = 0;
+                if (pos > 1) pos = 1;
+
+                const pct = pos * 100;
+                overlay.style.width = pct + '%';
+                divider.style.left = pct + '%';
+
+                if (overlayImg) {
+                    overlayImg.style.width = rect.width + 'px';
+                }
+            }
+
+            window.addEventListener('resize', () => {
+                if (stage && overlayImg) {
+                    overlayImg.style.width = stage.getBoundingClientRect().width + 'px';
+                }
+            });
+
+            if (stage && overlayImg) {
+                overlayImg.style.width = stage.getBoundingClientRect().width + 'px';
+            }
+
+            divider.addEventListener('mousedown', () => dragging = true);
+            stage.addEventListener('mousedown', (e) => {
+                dragging = true;
+                moveSlider(e.clientX);
+            });
+            window.addEventListener('mouseup', () => dragging = false);
+            window.addEventListener('mousemove', (e) => {
+                if (!dragging) return;
+                moveSlider(e.clientX);
+            });
+
+            stage.addEventListener('touchstart', (e) => {
+                dragging = true;
+                moveSlider(e.touches[0].clientX);
+            });
+            window.addEventListener('touchend', () => dragging = false);
+            window.addEventListener('touchmove', (e) => {
+                if (!dragging) return;
+                e.preventDefault();
+                moveSlider(e.touches[0].clientX);
+            });
+        }
+    </script>
+</body>
+</html>
