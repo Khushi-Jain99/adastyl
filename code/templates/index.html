@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AdaStyl</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
 
     <!-- Google Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,7 +15,6 @@
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-    <!-- Premium Light Aesthetic Theme (Khushi Jain Portfolio Inspired) -->
     <style>
         :root {
             /* Palette & Surface System */
@@ -150,12 +150,24 @@
             font-size: 1.15rem;
             border-radius: 10px;
             box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
-            letter-spacing: -0.5px;
+        }
+
+        .brand-logo-icon {
+            height: 48px;
+            width: auto;
+            object-fit: contain;
+            transition: var(--transition);
+            filter: drop-shadow(0 4px 12px rgba(139, 92, 246, 0.25));
+        }
+
+        .brand-mark:hover .brand-logo-icon {
+            transform: scale(1.05) translateY(-1px);
+            filter: drop-shadow(0 6px 16px rgba(139, 92, 246, 0.35));
         }
 
         .brand-name {
             font-family: var(--font-display);
-            font-size: 1.6rem;
+            font-size: 1.7rem;
             font-weight: 800;
             letter-spacing: -0.5px;
             color: var(--text-primary);
@@ -809,7 +821,7 @@
     <!-- Header Navbar -->
     <header class="header">
         <a href="/" class="brand-mark">
-            <div class="brand-symbol">AS</div>
+            <img src="{{ url_for('static', filename='logo_icon.png') }}" alt="AdaStyl Logo" class="brand-logo-icon">
             <div class="brand-name">AdaStyl<span class="blue-dot">.</span></div>
         </a>
     </header>
