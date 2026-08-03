@@ -3,10 +3,11 @@ import torch
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 from flask_wtf import FlaskForm
 from werkzeug.utils import secure_filename
-from wtforms import FileField, SubmitField, FloatField, HiddenField
+from wtforms import FileField, SubmitField, FloatField, HiddenField, BooleanField
 from wtforms.validators import InputRequired
 from PIL import Image
 from torchvision import transforms
+import torch.nn.functional as F
 import io
 
 # Import your existing AdaIN code
@@ -30,7 +31,9 @@ class UploadForm(FlaskForm):
     style = FileField('Style Image')
     content_path = HiddenField()
     style_path = HiddenField()
-    alpha = FloatField('Alpha', default=1.0)
+    alpha = FloatField('Alpha', default=0.75)
+    preserve_color = BooleanField('Preserve Content Color', default=False)
+    detail_weight = FloatField('Detail Weight', default=0.25)
     submit = SubmitField('Transfer Style')
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -85,7 +88,52 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in app.config['ALLOWED_EXTENSIONS']
 
-def style_transfer(content_image, style_image, encoder, decoder, alpha, device):
+def preserve_content_color(content_tensor, stylized_tensor):
+    """
+    Transfers style features in Luminance channel only, preserving natural content colors and skin tones.
+    """
+    if content_tensor.shape[2:] != stylized_tensor.shape[2:]:
+        content_tensor = F.interpolate(content_tensor, size=stylized_tensor.shape[2:], mode='bilinear', align_corners=False)
+
+    content_clamped = torch.clamp(content_tensor, 0.0, 1.0)
+    stylized_clamped = torch.clamp(stylized_tensor, 0.0, 1.0)
+
+    r_c, g_c, b_c = content_clamped[:, 0:1, :, :], content_clamped[:, 1:2, :, :], content_clamped[:, 2:3, :, :]
+    r_s, g_s, b_s = stylized_clamped[:, 0:1, :, :], stylized_clamped[:, 1:2, :, :], stylized_clamped[:, 2:3, :, :]
+
+    cb_c = -0.168736 * r_c - 0.331264 * g_c + 0.5 * b_c + 0.5
+    cr_c = 0.5 * r_c - 0.418688 * g_c - 0.081312 * b_c + 0.5
+
+    y_s = 0.299 * r_s + 0.587 * g_s + 0.114 * b_s
+
+    r_out = y_s + 1.402 * (cr_c - 0.5)
+    g_out = y_s - 0.344136 * (cb_c - 0.5) - 0.714136 * (cr_c - 0.5)
+    b_out = y_s + 1.772 * (cb_c - 0.5)
+
+    res = torch.cat([r_out, g_out, b_out], dim=1)
+    return torch.clamp(res, 0.0, 1.0)
+
+def enhance_content_details(content_tensor, stylized_tensor, weight=0.25):
+    """
+    Extracts high-frequency structural details (facial contours, eyes, lips, sharp edges)
+    from content image and blends them into the stylized output for crisp, clear results.
+    """
+    if content_tensor.shape[2:] != stylized_tensor.shape[2:]:
+        content_tensor = F.interpolate(content_tensor, size=stylized_tensor.shape[2:], mode='bilinear', align_corners=False)
+
+    content_clamped = torch.clamp(content_tensor, 0.0, 1.0)
+    stylized_clamped = torch.clamp(stylized_tensor, 0.0, 1.0)
+
+    kernel_size = 7
+    padding = 3
+    content_low_freq = F.avg_pool2d(content_clamped, kernel_size=kernel_size, stride=1, padding=padding)
+
+    content_detail = content_clamped - content_low_freq
+
+    enhanced = stylized_clamped + weight * content_detail
+    return torch.clamp(enhanced, 0.0, 1.0)
+
+def style_transfer(content_image, style_image, encoder, decoder, alpha, device, preserve_color=False, detail_weight=0.25):
     content_transform = transforms.Compose([
         transforms.Resize(512),
         transforms.ToTensor()
@@ -95,18 +143,24 @@ def style_transfer(content_image, style_image, encoder, decoder, alpha, device):
         transforms.Resize(512),
         transforms.ToTensor()
     ])
-    content_image = content_transform(content_image).unsqueeze(0).to(device)
-    style_image = style_transform(style_image).unsqueeze(0).to(device)
+    content_tensor = content_transform(content_image).unsqueeze(0).to(device)
+    style_tensor = style_transform(style_image).unsqueeze(0).to(device)
 
     with torch.no_grad():
-        content_feats = encoder(content_image, is_test=True)
-        style_feats = encoder(style_image, is_test=True)
+        content_feats = encoder(content_tensor, is_test=True)
+        style_feats = encoder(style_tensor, is_test=True)
 
         stylized_feats = adaptive_instance_normalization(content_feats, style_feats)
 
         stylized_feats = alpha * stylized_feats + (1 - alpha) * content_feats
 
         stylized_image = decoder(stylized_feats)
+
+        if preserve_color:
+            stylized_image = preserve_content_color(content_tensor, stylized_image)
+
+        if detail_weight > 0:
+            stylized_image = enhance_content_details(content_tensor, stylized_image, weight=detail_weight)
 
     return stylized_image
 
@@ -184,8 +238,14 @@ def index():
                 content_image = Image.open(content_path).convert('RGB')
                 style_image = Image.open(style_path).convert('RGB')
 
-                alpha = float(form.alpha.data)
-                stylized_image = style_transfer(content_image, style_image, encoder, decoder, alpha, device)
+                alpha = float(form.alpha.data) if form.alpha.data is not None else 0.75
+                preserve_color = bool(form.preserve_color.data)
+                detail_weight = float(form.detail_weight.data) if form.detail_weight.data is not None else 0.25
+
+                stylized_image = style_transfer(
+                    content_image, style_image, encoder, decoder, 
+                    alpha, device, preserve_color=preserve_color, detail_weight=detail_weight
+                )
 
                 result_filename = 'stylized_' + os.path.basename(content_filename)
                 result_path = os.path.join(app.config['UPLOAD_FOLDER'], result_filename)

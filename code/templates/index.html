@@ -753,21 +753,24 @@
             gap: 0.75rem;
         }
 
-        /* Loading Screen Overlay */
+        /* High-Tech Dark Glassmorphic Neural Loading Overlay */
         .loader-overlay {
             position: fixed;
             inset: 0;
-            background: rgba(248, 250, 252, 0.92);
-            backdrop-filter: blur(20px);
-            z-index: 999;
+            background: rgba(8, 12, 22, 0.94);
+            backdrop-filter: blur(28px) saturate(180%);
+            -webkit-backdrop-filter: blur(28px) saturate(180%);
+            z-index: 9999;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 1.5rem;
             opacity: 0;
             pointer-events: none;
-            transition: var(--transition);
+            transition: opacity 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            overflow: hidden;
+            color: #f8fafc;
+            padding: 2rem;
         }
 
         .loader-overlay.active {
@@ -775,35 +778,306 @@
             pointer-events: all;
         }
 
-        .loader-spin-cube {
-            width: 50px;
-            height: 50px;
-            border: 3px solid var(--primary);
-            border-radius: 12px;
-            animation: cubeRotate 1.5s ease-in-out infinite;
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+        /* Particle Canvas Behind Content */
+        .loader-canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
         }
 
-        @keyframes cubeRotate {
-            0% {
-                transform: rotate(0deg) scale(1);
-            }
-
-            50% {
-                transform: rotate(180deg) scale(0.85);
-                border-color: #8b5cf6;
-            }
-
-            100% {
-                transform: rotate(360deg) scale(1);
-            }
+        /* Foreground Content Container */
+        .loader-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 650px;
+            width: 100%;
+            text-align: center;
+            gap: 1.75rem;
         }
 
-        .loader-title {
+        /* Holographic Multi-Ring Reactor Core */
+        .loader-reactor {
+            position: relative;
+            width: 130px;
+            height: 130px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Outer Glow Aura */
+        .reactor-glow {
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, rgba(59, 130, 246, 0.4) 0%, rgba(139, 92, 246, 0.25) 50%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(15px);
+            animation: auraPulse 3s ease-in-out infinite alternate;
+        }
+
+        /* Outer Rotating Conic Ring */
+        .reactor-ring-outer {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            padding: 3px;
+            background: conic-gradient(from 0deg, #3b82f6, #06b6d4, #8b5cf6, #ec4899, #3b82f6);
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: ringRotate 2.5s linear infinite;
+        }
+
+        /* Middle Counter-Rotating Dashed Ring */
+        .reactor-ring-mid {
+            position: absolute;
+            inset: 14px;
+            border: 2px dashed rgba(59, 130, 246, 0.6);
+            border-radius: 50%;
+            animation: ringRotateReverse 4s linear infinite;
+        }
+
+        /* Inner Pulsing Core */
+        .reactor-core {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.8), inset 0 0 15px rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+            font-size: 1.4rem;
+            animation: coreScale 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes ringRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes ringRotateReverse {
+            0% { transform: rotate(360deg); }
+            100% { transform: rotate(0deg); }
+        }
+
+        @keyframes coreScale {
+            0% { transform: scale(0.92); box-shadow: 0 0 20px rgba(59, 130, 246, 0.6); }
+            100% { transform: scale(1.08); box-shadow: 0 0 40px rgba(139, 92, 246, 0.9); }
+        }
+
+        @keyframes auraPulse {
+            0% { opacity: 0.5; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1.15); }
+        }
+
+        /* Visual Stage Cards (Content -> Neural Bridge -> Style) */
+        .loader-preview-bridge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.25rem;
+            width: 100%;
+            margin-top: 0.25rem;
+        }
+
+        .loader-card-chip {
+            width: 76px;
+            height: 76px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .loader-card-chip img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .loader-card-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(9, 14, 26, 0.85);
+            font-family: var(--font-mono);
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 3px 0;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+
+        /* Scanning laser beam overlay on preview cards */
+        .loader-scan-line {
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            background: linear-gradient(to bottom, transparent, rgba(59, 130, 246, 0.6), transparent);
+            animation: scanBeam 1.8s ease-in-out infinite;
+        }
+
+        @keyframes scanBeam {
+            0% { top: -100%; }
+            100% { top: 200%; }
+        }
+
+        .loader-bridge-stream {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: #3b82f6;
+            font-size: 1rem;
+        }
+
+        .loader-bridge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #3b82f6;
+            box-shadow: 0 0 10px #3b82f6;
+            animation: streamPulse 1.2s ease-in-out infinite alternate;
+        }
+
+        .loader-bridge-dot:nth-child(2) { animation-delay: 0.3s; background: #6366f1; box-shadow: 0 0 10px #6366f1; }
+        .loader-bridge-dot:nth-child(3) { animation-delay: 0.6s; background: #8b5cf6; box-shadow: 0 0 10px #8b5cf6; }
+
+        @keyframes streamPulse {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.3); }
+        }
+
+        /* Typography & Header Info */
+        .loader-header-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            align-items: center;
+        }
+
+        .loader-title-main {
             font-family: var(--font-display);
-            font-size: 1.8rem;
+            font-size: 2rem;
             font-weight: 800;
-            color: var(--text-primary);
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, #ffffff 30%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .loader-stage-subtitle {
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            color: #94a3b8;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .loader-stage-subtitle i {
+            color: #3b82f6;
+            animation: spinFast 1.5s linear infinite;
+        }
+
+        @keyframes spinFast {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Progress Bar Container */
+        .loader-progress-box {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .loader-progress-track {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: var(--radius-pill);
+            overflow: hidden;
+            position: relative;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .loader-progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+            border-radius: var(--radius-pill);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.7);
+            transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .loader-progress-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
+        .loader-percentage {
+            color: #3b82f6;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        /* Cyber Telemetry Terminal Box */
+        .loader-terminal {
+            width: 100%;
+            background: rgba(4, 8, 16, 0.75);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            border-radius: var(--radius-md);
+            padding: 0.75rem 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: #38bdf8;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+        }
+
+        .loader-terminal i {
+            color: #8b5cf6;
+        }
+
+        .loader-log-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: #94a3b8;
+        }
+
+        .loader-log-text span {
+            color: #34d399;
+            font-weight: 600;
         }
     </style>
 </head>
@@ -812,10 +1086,69 @@
 
     <!-- Loading Overlay -->
     <div class="loader-overlay" id="loaderOverlay">
-        <div class="loader-spin-cube"></div>
-        <div class="loader-title">Synthesizing Neural Artistry<span class="blue-dot">.</span></div>
-        <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">EXECUTING ADAIN
-            VGG-19 TENSOR PASS</div>
+        <canvas class="loader-canvas" id="loaderCanvas"></canvas>
+        <div class="loader-content">
+            <!-- Holographic Multi-Ring Reactor Core -->
+            <div class="loader-reactor">
+                <div class="reactor-glow"></div>
+                <div class="reactor-ring-outer"></div>
+                <div class="reactor-ring-mid"></div>
+                <div class="reactor-core">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+            </div>
+
+            <!-- Title & Subtitle -->
+            <div class="loader-header-group">
+                <div class="loader-title-main">Synthesizing Neural Artistry<span class="blue-dot">.</span></div>
+                <div class="loader-stage-subtitle" id="loaderStageText">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>Executing AdaIN VGG-19 Feature Transfer...</span>
+                </div>
+            </div>
+
+            <!-- Visual Stage Chips (Content -> Neural Stream -> Style) -->
+            <div class="loader-preview-bridge">
+                <div class="loader-card-chip">
+                    <div class="loader-scan-line"></div>
+                    <img id="loaderContentThumb" src="" alt="Content" onerror="this.style.display='none'">
+                    <i class="fa-regular fa-image" id="loaderContentFallback" style="font-size: 1.4rem; color: #64748b;"></i>
+                    <span class="loader-card-label">Content</span>
+                </div>
+
+                <div class="loader-bridge-stream">
+                    <div class="loader-bridge-dot"></div>
+                    <div class="loader-bridge-dot"></div>
+                    <div class="loader-bridge-dot"></div>
+                </div>
+
+                <div class="loader-card-chip">
+                    <div class="loader-scan-line"></div>
+                    <img id="loaderStyleThumb" src="" alt="Style" onerror="this.style.display='none'">
+                    <i class="fa-solid fa-palette" id="loaderStyleFallback" style="font-size: 1.4rem; color: #64748b;"></i>
+                    <span class="loader-card-label">Style</span>
+                </div>
+            </div>
+
+            <!-- Progress Meter -->
+            <div class="loader-progress-box">
+                <div class="loader-progress-track">
+                    <div class="loader-progress-bar" id="loaderProgressBar"></div>
+                </div>
+                <div class="loader-progress-meta">
+                    <span id="loaderTimeElapsed">Elapsed: 0.0s</span>
+                    <span class="loader-percentage" id="loaderPercentage">0%</span>
+                </div>
+            </div>
+
+            <!-- Cyber Telemetry Ticker -->
+            <div class="loader-terminal">
+                <i class="fa-solid fa-terminal"></i>
+                <div class="loader-log-text" id="loaderLogText">
+                    [TENSOR_INIT] AdaIN VGG-19 Pipeline Active :: <span>READY</span>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Header Navbar -->
@@ -935,12 +1268,42 @@
                     <!-- 3. Alpha Weight Slider -->
                     <div class="slider-box">
                         <div class="slider-header-row">
-                            <label for="alpha">STYLE WEIGHT (&alpha;)</label>
-                            <span class="slider-val" id="alphaDisplay">{{ form.alpha.data or 1.0 }}</span>
+                            <label for="alpha"><i class="fa-solid fa-sliders" style="color: var(--primary);"></i> STYLE WEIGHT (&alpha;)</label>
+                            <span class="slider-val" id="alphaDisplay">{{ form.alpha.data if form.alpha.data is not none else 0.75 }}</span>
                         </div>
                         <input type="range" class="range-slider" name="alpha" id="alpha" min="0.0" max="1.0" step="0.05"
-                            value="{{ form.alpha.data or 1.0 }}"
+                            value="{{ form.alpha.data if form.alpha.data is not none else 0.75 }}"
                             oninput="document.getElementById('alphaDisplay').innerText = this.value">
+                        <div style="font-size: 0.72rem; color: var(--text-tertiary); margin-top: 0.35rem;">
+                            Controls blending strength of style texture into content structure.
+                        </div>
+                    </div>
+
+                    <!-- 4. Facial Detail & Clarity Enhancer Slider -->
+                    <div class="slider-box">
+                        <div class="slider-header-row">
+                            <label for="detail_weight"><i class="fa-solid fa-wand-magic-sparkles" style="color: var(--primary);"></i> FACIAL DETAIL &amp; CLARITY</label>
+                            <span class="slider-val" id="detailDisplay">{{ form.detail_weight.data if form.detail_weight.data is not none else 0.25 }}</span>
+                        </div>
+                        <input type="range" class="range-slider" name="detail_weight" id="detail_weight" min="0.0" max="0.5" step="0.05"
+                            value="{{ form.detail_weight.data if form.detail_weight.data is not none else 0.25 }}"
+                            oninput="document.getElementById('detailDisplay').innerText = this.value">
+                        <div style="font-size: 0.72rem; color: var(--text-tertiary); margin-top: 0.35rem;">
+                            Sharpens eyes, nose, lips, facial contours &amp; image edges.
+                        </div>
+                    </div>
+
+                    <!-- 5. Preserve Original Colors (Skin Tones) Toggle -->
+                    <div class="slider-box" style="background: var(--surface-elevated);">
+                        <label style="display: flex; align-items: center; justify-content: space-between; cursor: pointer; user-select: none;">
+                            <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 0.5rem;">
+                                <i class="fa-solid fa-eye-dropper" style="color: var(--primary);"></i> Preserve Colors &amp; Skin Tones
+                            </span>
+                            <input type="checkbox" name="preserve_color" id="preserve_color" value="y" {% if form.preserve_color.data %}checked{% endif %} style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer;">
+                        </label>
+                        <div style="font-size: 0.72rem; color: var(--text-tertiary); margin-top: 0.4rem;">
+                            Transfers style textures while preserving original subject skin tones.
+                        </div>
                     </div>
 
                     <!-- Submit Button -->
@@ -1080,9 +1443,173 @@
             }
         });
 
-        // Trigger Loader
+        // Interactive Canvas Background for Loading Screen
+        (function initLoaderCanvas() {
+            const canvas = document.getElementById('loaderCanvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let width = (canvas.width = window.innerWidth);
+            let height = (canvas.height = window.innerHeight);
+
+            window.addEventListener('resize', () => {
+                width = (canvas.width = window.innerWidth);
+                height = (canvas.height = window.innerHeight);
+            });
+
+            const particles = [];
+            const particleCount = 45;
+
+            for (let i = 0; i < particleCount; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.8,
+                    vy: (Math.random() - 0.5) * 0.8,
+                    radius: Math.random() * 2 + 1,
+                    color: Math.random() > 0.5 ? '#3b82f6' : (Math.random() > 0.5 ? '#8b5cf6' : '#06b6d4'),
+                    alpha: Math.random() * 0.6 + 0.2
+                });
+            }
+
+            let mouse = { x: -1000, y: -1000 };
+            window.addEventListener('mousemove', (e) => {
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+            });
+
+            function draw() {
+                const overlay = document.getElementById('loaderOverlay');
+                if (!overlay || !overlay.classList.contains('active')) {
+                    requestAnimationFrame(draw);
+                    return;
+                }
+
+                ctx.clearRect(0, 0, width, height);
+
+                // Draw connecting lines between close particles
+                for (let i = 0; i < particleCount; i++) {
+                    for (let j = i + 1; j < particleCount; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const dist = Math.sqrt(dx * dx + dy * dy);
+
+                        if (dist < 130) {
+                            ctx.beginPath();
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.strokeStyle = `rgba(59, 130, 246, ${0.25 * (1 - dist / 130)})`;
+                            ctx.lineWidth = 0.8;
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                // Update & draw particles
+                particles.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    if (p.x < 0 || p.x > width) p.vx *= -1;
+                    if (p.y < 0 || p.y > height) p.vy *= -1;
+
+                    // Mouse interactivity
+                    const mdx = mouse.x - p.x;
+                    const mdy = mouse.y - p.y;
+                    const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (mdist < 150) {
+                        p.x -= (mdx / mdist) * 0.6;
+                        p.y -= (mdy / mdist) * 0.6;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = p.alpha;
+                    ctx.shadowBlur = 10;
+                    ctx.shadowColor = p.color;
+                    ctx.fill();
+                    ctx.globalAlpha = 1.0;
+                    ctx.shadowBlur = 0;
+                });
+
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+        })();
+
+        // Form Submit Handler to trigger Loading Overlay & Live Telemetry
         document.getElementById('atelierForm').addEventListener('submit', function () {
-            document.getElementById('loaderOverlay').classList.add('active');
+            const overlay = document.getElementById('loaderOverlay');
+            if (!overlay) return;
+
+            // Load Content & Style previews into loader chips
+            const contentImg = document.getElementById('contentImg');
+            const styleImg = document.getElementById('styleImg');
+
+            const loaderContentThumb = document.getElementById('loaderContentThumb');
+            const loaderContentFallback = document.getElementById('loaderContentFallback');
+            const loaderStyleThumb = document.getElementById('loaderStyleThumb');
+            const loaderStyleFallback = document.getElementById('loaderStyleFallback');
+
+            if (contentImg && contentImg.src && contentImg.style.display !== 'none' && !contentImg.src.endsWith('/')) {
+                loaderContentThumb.src = contentImg.src;
+                loaderContentThumb.style.display = 'block';
+                if (loaderContentFallback) loaderContentFallback.style.display = 'none';
+            }
+            if (styleImg && styleImg.src && styleImg.style.display !== 'none' && !styleImg.src.endsWith('/')) {
+                loaderStyleThumb.src = styleImg.src;
+                loaderStyleThumb.style.display = 'block';
+                if (loaderStyleFallback) loaderStyleFallback.style.display = 'none';
+            }
+
+            overlay.classList.add('active');
+
+            // Progress & Telemetry simulation
+            let startTime = Date.now();
+            let progress = 0;
+
+            const progressBar = document.getElementById('loaderProgressBar');
+            const percentageText = document.getElementById('loaderPercentage');
+            const stageText = document.getElementById('loaderStageText');
+            const timeElapsed = document.getElementById('loaderTimeElapsed');
+            const logText = document.getElementById('loaderLogText');
+
+            const stages = [
+                { pct: 18, stage: "Encoding Content Structure (VGG-19 relu4_1)...", log: "[0.2s] VGG-19 Content Tensor Extracted :: <span>OK</span>" },
+                { pct: 40, stage: "Extracting Style Feature Maps & Moments...", log: "[0.5s] Style Covariance Statistics Computed :: <span>OK</span>" },
+                { pct: 65, stage: "Executing Adaptive Instance Normalization (AdaIN)...", log: "[0.9s] Mean & Variance Alignment Applied :: <span>OK</span>" },
+                { pct: 85, stage: "Reconstructing Artwork via Decoder Network...", log: "[1.4s] Decoder Latent Space Synthesis :: <span>OK</span>" },
+                { pct: 97, stage: "Finalizing Luminance & Color Polish...", log: "[1.8s] Rendering High-Definition Image Tensors :: <span>OK</span>" }
+            ];
+
+            let stageIdx = 0;
+
+            const interval = setInterval(() => {
+                const elapsed = ((Date.now() - startTime) / 1000).toFixed(1);
+                if (timeElapsed) timeElapsed.textContent = `Elapsed: ${elapsed}s`;
+
+                if (stageIdx < stages.length) {
+                    const current = stages[stageIdx];
+                    if (progress < current.pct) {
+                        progress += Math.floor(Math.random() * 3) + 1;
+                        if (progress > current.pct) progress = current.pct;
+                    } else {
+                        if (stageText && stageText.querySelector('span')) {
+                            stageText.querySelector('span').textContent = current.stage;
+                        }
+                        if (logText) logText.innerHTML = current.log;
+                        stageIdx++;
+                    }
+                } else if (progress < 99) {
+                    progress += 1;
+                }
+
+                if (progressBar) progressBar.style.width = progress + '%';
+                if (percentageText) percentageText.textContent = progress + '%';
+
+            }, 80);
         });
 
         // Split Comparison Slider Logic
