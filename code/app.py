@@ -1,4 +1,5 @@
 import os
+import gc
 import torch
 from flask import Flask, render_template, request, redirect, url_for, send_from_directory
 from flask_wtf import FlaskForm
@@ -9,6 +10,10 @@ from PIL import Image
 from torchvision import transforms
 import torch.nn.functional as F
 import io
+
+# Memory optimizations for low-resource deployment (Render <512MB RAM)
+torch.set_num_threads(2)
+torch.set_grad_enabled(False)
 
 # Import your existing AdaIN code
 from utils.models import VGGEncoder, Decoder
@@ -83,6 +88,8 @@ get_decoder_weights(decoder, device)
 
 encoder.eval()
 decoder.eval()
+for p in decoder.parameters():
+    p.requires_grad = False
 
 def allowed_file(filename):
     return '.' in filename and \
@@ -133,20 +140,29 @@ def enhance_content_details(content_tensor, stylized_tensor, weight=0.25):
     enhanced = stylized_clamped + weight * content_detail
     return torch.clamp(enhanced, 0.0, 1.0)
 
+def prepare_image(image, max_dim=512):
+    w, h = image.size
+    if max(w, h) > max_dim:
+        scale = max_dim / float(max(w, h))
+        new_w, new_h = int(w * scale), int(h * scale)
+        image = image.resize((new_w, new_h), Image.Resampling.LANCZOS)
+    return image
+
 def style_transfer(content_image, style_image, encoder, decoder, alpha, device, preserve_color=False, detail_weight=0.25):
+    content_image = prepare_image(content_image, max_dim=512)
+    style_image = prepare_image(style_image, max_dim=512)
+
     content_transform = transforms.Compose([
-        transforms.Resize(512),
         transforms.ToTensor()
     ])
 
     style_transform = transforms.Compose([
-        transforms.Resize(512),
         transforms.ToTensor()
     ])
     content_tensor = content_transform(content_image).unsqueeze(0).to(device)
     style_tensor = style_transform(style_image).unsqueeze(0).to(device)
 
-    with torch.no_grad():
+    with torch.inference_mode():
         content_feats = encoder(content_tensor, is_test=True)
         style_feats = encoder(style_tensor, is_test=True)
 
@@ -252,6 +268,7 @@ def index():
                 save_image(stylized_image, result_path)
                 
                 result_image = result_filename
+                gc.collect()
             except Exception as e:
                 error = str(e)
     else:

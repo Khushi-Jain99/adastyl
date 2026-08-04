@@ -6,6 +6,7 @@ class VGGEncoder(nn.Module):
     def __init__(self, vgg_path):
         super(VGGEncoder, self).__init__()
 
+        # Only define up to relu4-1 (31 layers) to save RAM and avoid loading unused 512-channel conv layers
         self.vgg = nn.Sequential(
             nn.Conv2d(3, 3, (1, 1)),
             nn.ReflectionPad2d((1, 1, 1, 1)),
@@ -37,34 +38,13 @@ class VGGEncoder(nn.Module):
             nn.MaxPool2d((2, 2), (2, 2), (0, 0), ceil_mode=True),
             nn.ReflectionPad2d((1, 1, 1, 1)),
             nn.Conv2d(256, 512, (3, 3)),
-            nn.ReLU(),  # relu4-1, this is the last layer used
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu4-2
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu4-3
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu4-4
-            nn.MaxPool2d((2, 2), (2, 2), (0, 0), ceil_mode=True),
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu5-1
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu5-2
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU(),  # relu5-3
-            nn.ReflectionPad2d((1, 1, 1, 1)),
-            nn.Conv2d(512, 512, (3, 3)),
-            nn.ReLU()  # relu5-4
+            nn.ReLU()  # relu4-1, this is the last layer used
         )
         loaded = False
         if os.path.exists(vgg_path) and os.path.getsize(vgg_path) > 1000:
             try:
-                self.vgg.load_state_dict(torch.load(vgg_path, map_location=lambda storage, loc: storage))
+                state_dict = torch.load(vgg_path, map_location=lambda storage, loc: storage)
+                self.vgg.load_state_dict(state_dict, strict=False)
                 loaded = True
             except Exception as e:
                 print(f"Failed loading {vgg_path}: {e}")
@@ -79,7 +59,8 @@ class VGGEncoder(nn.Module):
                 try:
                     print(f"Downloading vgg_normalised.pth from {url}...")
                     urllib.request.urlretrieve(url, vgg_path)
-                    self.vgg.load_state_dict(torch.load(vgg_path, map_location=lambda storage, loc: storage))
+                    state_dict = torch.load(vgg_path, map_location=lambda storage, loc: storage)
+                    self.vgg.load_state_dict(state_dict, strict=False)
                     loaded = True
                     print("Successfully downloaded vgg_normalised.pth")
                     break
@@ -110,7 +91,6 @@ class VGGEncoder(nn.Module):
                 except Exception as ex:
                     print(f"Fallback warning: {ex}")
 
-        self.vgg = nn.Sequential(*list(self.vgg.children())[:31])
         enc_layers = list(self.vgg.children())
         self.enc_1 = nn.Sequential(*enc_layers[:4])
         self.enc_2 = nn.Sequential(*enc_layers[4:11])
@@ -122,12 +102,12 @@ class VGGEncoder(nn.Module):
                 param.requires_grad = False
 
     def forward(self, input, is_test=False):
+        if is_test:
+            return self.vgg(input)
         h1 = self.enc_1(input)
         h2 = self.enc_2(h1)
         h3 = self.enc_3(h2)
         h4 = self.enc_4(h3)
-        if is_test:
-            return h4
         return h1, h2, h3, h4
 
 
